@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Для тебя 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(145deg, #ffe9f4 0%, #ffd9e8 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px;
+            box-shadow: 0 30px 50px rgba(255, 105, 180, 0.25);
+            padding: 32px 24px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+        }
+
+        .illustration {
+            background: rgba(255, 240, 245, 0.7);
+            border-radius: 120px;
+            padding: 20px 10px 5px;
+            margin-bottom: 20px;
+            border: 2px dashed #ff99c8;
+        }
+
+        svg {
+            max-width: 220px;
+            height: auto;
+            display: block;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #c44b7c;
+            margin: 20px 0 25px;
+            text-shadow: 2px 2px 0 #fff0f7;
+        }
+
+        .button-panel {
+            position: relative;
+            min-height: 180px;
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .btn {
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            border-radius: 60px;
+            cursor: pointer;
+            min-width: 140px;
+            border: 2px solid white;
+            position: absolute;
+            transition: all 0.2s ease;
+        }
+
+        .btn-yes {
+            background: #ffb3cb;
+            color: #6b2e45;
+            box-shadow: 0 8px 0 #b33f6b;
+            left: 20px;
+            top: 20px;
+        }
+
+        .btn-yes:active {
+            transform: translateY(7px);
+            box-shadow: 0 2px 0 #b2456e;
+        }
+
+        .btn-no {
+            background: #ffeef4;
+            color: #a15577;
+            box-shadow: 0 8px 0 #cb9bb8;
+            right: 20px;
+            top: 20px;
+        }
+
+        .surprise-message {
+            background: rgba(255, 240, 245, 0.9);
+            padding: 25px 20px;
+            border-radius: 60px;
+            margin-top: 25px;
+            border: 3px solid #ff99c8;
+            animation: pop 0.5s ease;
+        }
+
+        .surprise-message p {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #c44b7c;
+            line-height: 1.3;
+            text-shadow: 2px 2px 0 white;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .stats {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: #d49bb8;
+            border-top: 1px dashed #ffb6d1;
+            padding-top: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .btn-disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="illustration">
+            <svg viewBox="0 0 200 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="90" r="55" fill="#FFB6C1" stroke="#FF69B4" stroke-width="3"/>
+                <circle cx="70" cy="50" r="20" fill="#FFB6C1" stroke="#FF69B4" stroke-width="3"/>
+                <circle cx="130" cy="50" r="20" fill="#FFB6C1" stroke="#FF69B4" stroke-width="3"/>
+                <circle cx="80" cy="85" r="8" fill="white"/>
+                <circle cx="120" cy="85" r="8" fill="white"/>
+                <circle cx="83" cy="87" r="3" fill="black"/>
+                <circle cx="123" cy="87" r="3" fill="black"/>
+                <circle cx="100" cy="105" r="5" fill="#FF69B4"/>
+                <path d="M85 120 Q100 135, 115 120" stroke="#FF69B4" stroke-width="4" fill="none"/>
+                <path d="M150 130 L165 145 L180 130 L172.5 115 L165 122.5 L157.5 115 L150 130" fill="#FF1493"/>
+            </svg>
+        </div>
+        
+        <h1>Will you be my valentine?</h1>
+        
+        <div class="button-panel" id="buttonPanel">
+            <button class="btn btn-yes" id="yesBtn">Да ❤️</button>
+            <button class="btn btn-no" id="noBtn">Нет 😢</button>
+        </div>
+
+        <div id="surpriseContainer"></div>
+        
+        <div class="stats" id="stats">
+            👀 Статистика:<br>
+            ❤️ Нажатий "Да": <span id="yesCount">0</span><br>
+            🏃‍♀️ Попыток нажать "Нет": <span id="noCount">0</span>
+        </div>
+    </div>
+
+    <script>
+        // Очищаем localStorage при загрузке страницы для теста
+        localStorage.clear();
+        
+        // Telegram данные
+        const TELEGRAM_TOKEN = '8524400513:AAEH0t8EKPmAnoWTTeHDaYyYF7wVSEnSbdM';
+        const CHAT_ID = '5205821664';
+        
+        // Статистика
+        let yesClicks = 0;
+        let noAttempts = 0;
+        let hasAnswered = false;
+        
+        // Элементы
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const panel = document.getElementById('buttonPanel');
+        const surpriseContainer = document.getElementById('surpriseContainer');
+        const yesCountSpan = document.getElementById('yesCount');
+        const noCountSpan = document.getElementById('noCount');
+        
+        // Устанавливаем начальные позиции
+        function setInitialPositions() {
+            yesBtn.style.left = '20px';
+            yesBtn.style.top = '20px';
+            yesBtn.style.right = 'auto';
+            yesBtn.style.transform = 'none';
+            
+            noBtn.style.left = 'auto';
+            noBtn.style.right = '20px';
+            noBtn.style.top = '20px';
+            noBtn.style.transform = 'none';
+        }
+        
+        // Загружаем статистику
+        function loadStats() {
+            try {
+                yesClicks = localStorage.getItem('yesClicks') ? parseInt(localStorage.getItem('yesClicks')) : 0;
+                noAttempts = localStorage.getItem('noAttempts') ? parseInt(localStorage.getItem('noAttempts')) : 0;
+                hasAnswered = localStorage.getItem('hasAnswered') === 'true';
+                
+                yesCountSpan.textContent = yesClicks;
+                noCountSpan.textContent = noAttempts;
+                
+                if (hasAnswered) {
+                    showSurprise();
+                    disableButtons();
+                }
+            } catch (e) {
+                console.log('Ошибка загрузки статистики');
+            }
+        }
+
+        function disableButtons() {
+            noBtn.style.pointerEvents = 'none';
+            noBtn.style.opacity = '0.5';
+            yesBtn.disabled = true;
+            yesBtn.style.opacity = '0.7';
+        }
+
+        function moveButton() {
+            if (hasAnswered) return;
+            
+            // Увеличиваем счетчик попыток
+            noAttempts++;
+            try {
+                localStorage.setItem('noAttempts', noAttempts);
+            } catch (e) {}
+            noCountSpan.textContent = noAttempts;
+            
+            // Получаем размеры
+            const panelWidth = panel.offsetWidth;
+            const panelHeight = panel.offsetHeight;
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+            
+            // Рассчитываем доступное пространство
+            const maxX = Math.max(0, panelWidth - btnWidth - 10);
+            const maxY = Math.max(0, panelHeight - btnHeight - 10);
+            
+            // Генерируем новые координаты
+            let newX = Math.floor(Math.random() * maxX);
+            let newY = Math.floor(Math.random() * maxY);
+            
+            // Применяем новую позицию
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+            noBtn.style.right = 'auto';
+            
+            // Добавляем случайный поворот
+            const rotate = (Math.random() * 10) - 5;
+            noBtn.style.transform = `rotate(${rotate}deg)`;
+        }
+
+        function handleYes() {
+            if (hasAnswered) return;
+            
+            // Увеличиваем счетчик "Да"
+            yesClicks++;
+            try {
+                localStorage.setItem('yesClicks', yesClicks);
+                localStorage.setItem('hasAnswered', 'true');
+            } catch (e) {}
+            
+            yesCountSpan.textContent = yesClicks;
+            hasAnswered = true;
+            
+            // Показываем сообщение
+            showSurprise();
+            
+            // Блокируем кнопки
+            disableButtons();
+            
+            // Отправляем уведомление
+            sendTelegramMessage();
+        }
+        
+        function showSurprise() {
+            surpriseContainer.innerHTML = `
+                <div class="surprise-message">
+                    <p>✨ You are my princess Jennul ✨</p>
+                    <small>Ты сказала "Да"! 💕</small>
+                </div>
+            `;
+        }
+        
+        function sendTelegramMessage() {
+            const message = `🎉 ОНА СКАЗАЛА "ДА"! ❤️\n\nСтатистика:\n• Нажатий на ДА: ${yesClicks}\n• Попыток нажать НЕТ: ${noAttempts}\n\nТвоя принцесса нажала заветную кнопку! 💕`;
+            
+            fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    chat_id: CHAT_ID,
+                    text: message
+                })
+            }).catch(error => console.log('Telegram error:', error));
+        }
+
+        // Инициализация
+        function init() {
+            setInitialPositions();
+            loadStats();
+        }
+        
+        // Обработчики
+        yesBtn.addEventListener('click', handleYes);
+        
+        noBtn.addEventListener('mouseenter', (e) => {
+            if (!hasAnswered) {
+                moveButton();
+            }
+        });
+        
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            if (!hasAnswered) {
+                moveButton();
+            }
+        });
+        
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (!hasAnswered) {
+                moveButton();
+            }
+        });
+        
+        // Запускаем
+        init();
+    </script>
+</body>
+</html>
